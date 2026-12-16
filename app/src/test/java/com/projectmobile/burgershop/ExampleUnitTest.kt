@@ -1,4 +1,4 @@
-package com.projectmobile.jewelshop
+package com.projectmobile.burgershop
 
 import org.junit.Test
 

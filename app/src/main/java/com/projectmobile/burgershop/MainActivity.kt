@@ -1,4 +1,4 @@
-package com.projectmobile.jewelshop
+package com.projectmobile.burgershop
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,16 +8,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.projectmobile.jewelshop.ui.JewelShopApp
-import com.projectmobile.jewelshop.ui.theme.JewelshopTheme
+import com.projectmobile.burgershop.ui.BurgerShopApp
+import com.projectmobile.burgershop.ui.theme.BurgershopTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            JewelshopTheme {
-                JewelShopApp()
+            BurgershopTheme {
+                BurgerShopApp()
             }
         }
     }
@@ -34,7 +34,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    JewelshopTheme {
+    BurgershopTheme {
         Greeting("Android")
     }
 }

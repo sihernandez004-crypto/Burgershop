@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.projectmobile.jewelshop"
+    namespace = "com.projectmobile.burgershop"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.projectmobile.jewelshop"
+        applicationId = "com.projectmobile.burgershop"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

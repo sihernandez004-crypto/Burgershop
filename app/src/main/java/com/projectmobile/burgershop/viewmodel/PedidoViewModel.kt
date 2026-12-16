@@ -1,15 +1,15 @@
-package com.projectmobile.jewelshop.viewmodel
+package com.projectmobile.burgershop.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.projectmobile.jewelshop.model.Paso
-import com.projectmobile.jewelshop.model.PedidoUiState
-import com.projectmobile.jewelshop.model.Relleno
-import com.projectmobile.jewelshop.model.Sabor
-import com.projectmobile.jewelshop.model.Topping
+import com.projectmobile.burgershop.model.Paso
+import com.projectmobile.burgershop.model.PedidoUiState
+import com.projectmobile.burgershop.model.Relleno
+import com.projectmobile.burgershop.model.Topping
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.projectmobile.burgershop.model.Tipo
 
 class PedidoViewModel : ViewModel() {
     private val _uiState =
@@ -19,10 +19,10 @@ class PedidoViewModel : ViewModel() {
     val uiState: StateFlow<PedidoUiState> =
         _uiState.asStateFlow()
 
-    fun seleccionarSabor(sabor: Sabor) {
+    fun seleccionarTipo(tipo: Tipo) {
         _uiState.update {
             it.copy(
-                sabor = sabor
+                tipo = tipo
             )
         }
     }
@@ -32,7 +32,7 @@ class PedidoViewModel : ViewModel() {
     ) {
         _uiState.update {
             it.copy(
-                relleno = relleno
+                complementos = relleno
             )
         }
     }
@@ -42,24 +42,24 @@ class PedidoViewModel : ViewModel() {
     ) {
         _uiState.update { estado ->
             val actuales =
-                estado.toppings
+                estado.extras
 
             val nuevos =
                 when {
-                    topping == Topping.SIN_TOPPINGS -> {
+                    topping == Topping.NO_ADICIONALES -> {
                         setOf(
-                            Topping.SIN_TOPPINGS
+                            Topping.NO_ADICIONALES
                         )
                     }
 
                     topping in actuales -> {
                         actuales - topping
                     } else -> {
-                        (actuales - Topping.SIN_TOPPINGS) + topping
+                        (actuales - Topping.NO_ADICIONALES) + topping
                     }
                 }
             estado.copy(
-                toppings = nuevos
+                extras = nuevos
             )
         }
     }

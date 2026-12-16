@@ -1,7 +1,8 @@
-package com.projectmobile.jewelshop.ui.screens
+package com.projectmobile.burgershop.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import com.projectmobile.burgershop.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,16 +34,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.projectmobile.jewelshop.model.Paso
-import com.projectmobile.jewelshop.R
+import com.projectmobile.burgershop.model.Paso
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.font.FontVariation.weight
 import androidx.compose.ui.text.font.FontWeight
-import com.projectmobile.jewelshop.model.PedidoUiState
-import com.projectmobile.jewelshop.model.Relleno
-import com.projectmobile.jewelshop.model.Sabor
-import com.projectmobile.jewelshop.model.Topping
-import androidx.compose.ui.graphics.Color
+import com.projectmobile.burgershop.model.PedidoUiState
+import com.projectmobile.burgershop.model.Relleno
+import com.projectmobile.burgershop.model.Tipo
+import com.projectmobile.burgershop.model.Topping
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -133,19 +131,19 @@ private fun OpcionSimple(
 @Composable
 fun SaborScreen(
     state: PedidoUiState = PedidoUiState (),
-    onSeleccionar: (Sabor) -> Unit = {}
+    onSeleccionar: (Tipo) -> Unit = {}
 ){
     PantallaPaso(
-        paso = Paso.SABOR,
-        ilustracion = R.drawable.muffin_sabor,
-        descripcion = "Tres muffins de sabores diferentes",
-        instrucciones = "Selecciona el sabor de tu muffin. Solo puedes elegir uno."
+        paso = Paso.TIPO,
+        ilustracion = R.drawable.hamburger,
+        descripcion = "Hamburguesa clásica",
+        instrucciones = "Elige una hamburguesa"
     ) {
-        Sabor.entries.forEach { sabor ->
+        Tipo.entries.forEach { sabor ->
             OpcionSimple(
                 etiqueta = sabor.nombre,
-                detalle = "$${sabor.precio} MXN por muffin",
-                seleccionada = state.sabor == sabor,
+                detalle = "$${sabor.precio} MXN por pieza",
+                seleccionada = state.tipo == sabor,
                 onClick = { onSeleccionar(sabor) }
             )
         }
@@ -159,16 +157,16 @@ fun RellenoScreen(
     onSeleccionar: (Relleno) -> Unit = {}
 ){
     PantallaPaso(
-        paso = Paso.RELLENO,
-        ilustracion = R.drawable.muffin_relleno,
-        descripcion = "Muffin abierto con opciones de relleno",
-        instrucciones = "Elige un relleno. También puedes indicar que lo prefieres sin relleno."
+        paso = Paso.COMPLEMENTOS,
+        ilustracion = R.drawable.papitas,
+        descripcion = "Papas gajo y aros de cebolla",
+        instrucciones = "Elige un complemento. También puedes indicar que lo prefieres sin complemento."
     ) {
         Relleno.entries.forEach { relleno ->
             OpcionSimple(
                 etiqueta = relleno.nombre,
                 detalle = if (relleno.extra == 0) "Sin costo adicional" else "+$${relleno.extra} MXN",
-                seleccionada = state.relleno == relleno,
+                seleccionada = state.complementos == relleno,
                 onClick = { onSeleccionar(relleno) }
             )
         }
@@ -182,13 +180,13 @@ fun ToppingScreen(
     onAlternar: (Topping) -> Unit = {},
 ){
     PantallaPaso(
-        paso = Paso.TOPPINGS,
-        ilustracion = R.drawable.muffin_toppings,
-        descripcion = "Muffin rodeado de coberturas",
-        instrucciones = "Puedes elegir varios toppings. <<Sin toppings>> es una opción exclusiva."
+        paso = Paso.EXTRAS,
+        ilustracion = R.drawable.extras,
+        descripcion = "Refresco, agua y helado",
+        instrucciones = "Puedes elegir varios adicionales. <<Sin extras>> es una opción exclusiva."
     ){
         Topping.entries.forEach { topping ->
-            val seleccionado = topping in state.toppings
+            val seleccionado = topping in state.extras
             Card(
                 onClick = {onAlternar(topping)},
                 modifier = Modifier.fillMaxWidth(),
@@ -213,7 +211,7 @@ fun ToppingScreen(
                 }
             }
         }
-        if (state.toppings.isEmpty()) {
+        if (state.extras.isEmpty()) {
             Text(
                 text = "Selecciona al menos una opción para continuar.",
                 color = MaterialTheme.colorScheme.error)
@@ -228,9 +226,9 @@ fun CantidadScreen(
 ) {
     PantallaPaso(
         paso = Paso.CANTIDAD,
-        ilustracion = R.drawable.muffin_cantidad,
-        descripcion = "Muffins y control para modificar la cantidad",
-        instrucciones = "Indica cuántos muffins iguales deseas pedir (entre 1 y 12)."
+        ilustracion = R.drawable.cantidad,
+        descripcion = "Combo y control para modificar la cantidad",
+        instrucciones = "Indica cuántas hamburguesas iguales deseas pedir (entre 1 y 10)."
     ) {
         Row (
             modifier = Modifier.fillMaxWidth(),
@@ -250,7 +248,7 @@ fun CantidadScreen(
             )
             Button(
                 onClick = { onCantidadChange(state.cantidad + 1) },
-                enabled = state.cantidad < 12
+                enabled = state.cantidad < 10
             ) { Text("+", style = MaterialTheme.typography.headlineSmall)}
         }
         Text(
@@ -271,9 +269,9 @@ fun ClienteScreen(
 ){
     PantallaPaso(
         paso = Paso.CLIENTE,
-        ilustracion = R.drawable.muffin_cliente,
-        descripcion = "Formulario de nombre, teléfono y correo para comprar muffins",
-        instrucciones = "Escribe tus datos para preparar la orden. El botón Siguiente se activará cuando sean válidos"
+        ilustracion = R.drawable.cliente,
+        descripcion = "Formulario de nombre, teléfono y correo para comprar hamburguesas",
+        instrucciones = "Ingresa tus datos para preparar la orden. El botón Siguiente se activará después"
     ) {
         OutlinedTextField(
             value = state.nombre,
@@ -331,18 +329,18 @@ private fun LineaResumen (etiqueta:String = "Mi etiqueta", valor: String = "Mi v
 fun ResumenScreen(state:PedidoUiState = PedidoUiState()) {
     PantallaPaso(
         paso = Paso.RESUMEN,
-        ilustracion = R.drawable.muffin_resumen,
+        ilustracion = R.drawable.resumen,
         descripcion = "Tarjeta de resumen de una orden de muffins",
-        instrucciones = "Revisa tus elecciones.Usa Atrás para corregir o Enviar orden para final"
+        instrucciones = "Revisa tu pedido.Usa Atrás para corregir o Enviar orden para final"
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(all =16.dp),
                 verticalArrangement = Arrangement.spacedBy (12.dp)
             ) {
-                LineaResumen(etiqueta = "Sabor", valor = state.sabor?.nombre ?: "No elegido")
-                LineaResumen(etiqueta = "Relleno", valor = state.relleno?.nombre ?: "No elegido")
-                LineaResumen(etiqueta = "Toppings", valor = state.toppings.joinToString { it.nombre})
+                LineaResumen(etiqueta = "Hamburguesa", valor = state.tipo?.nombre ?: "No elegido")
+                LineaResumen(etiqueta = "Complementos", valor = state.complementos?.nombre ?: "No elegido")
+                LineaResumen(etiqueta = "Adicionales", valor = state.extras.joinToString { it.nombre})
                 LineaResumen(etiqueta = "Cantidad", valor = state.cantidad.toString())
                 LineaResumen(etiqueta = "Precio Unitario", valor = "$${state.precioUnitario} MXN")
                 HorizontalDivider ()
@@ -398,7 +396,7 @@ fun ExitoScreen(state: PedidoUiState = PedidoUiState (), onNuevoPedido: () -> Un
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "¡Gracias, ${state.nombre.trim()}! Tu pedido de ${state.cantidad} muffins fue registrado en esta simulación",
+            "¡Gracias, ${state.nombre.trim()}! Tu pedido de ${state.cantidad} hamburguesas fue registrado en esta simulación",
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(10.dp))

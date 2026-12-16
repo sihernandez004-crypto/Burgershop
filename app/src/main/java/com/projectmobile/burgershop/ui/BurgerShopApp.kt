@@ -1,4 +1,4 @@
-package com.projectmobile.jewelshop.ui
+package com.projectmobile.burgershop.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.projectmobile.jewelshop.viewmodel.PedidoViewModel
+import com.projectmobile.burgershop.viewmodel.PedidoViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -20,29 +20,28 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.composable
-import com.projectmobile.jewelshop.model.Paso
-import com.projectmobile.jewelshop.ui.screens.SaborScreen
+import com.projectmobile.burgershop.model.Paso
+import com.projectmobile.burgershop.ui.screens.SaborScreen
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TopAppBar
-import com.projectmobile.jewelshop.ui.screens.CantidadScreen
-import com.projectmobile.jewelshop.ui.screens.ClienteScreen
-import com.projectmobile.jewelshop.ui.screens.ExitoScreen
-import com.projectmobile.jewelshop.ui.screens.RellenoScreen
-import com.projectmobile.jewelshop.ui.screens.ResumenScreen
-import com.projectmobile.jewelshop.ui.screens.ToppingScreen
+import com.projectmobile.burgershop.ui.screens.CantidadScreen
+import com.projectmobile.burgershop.ui.screens.ClienteScreen
+import com.projectmobile.burgershop.ui.screens.ExitoScreen
+import com.projectmobile.burgershop.ui.screens.RellenoScreen
+import com.projectmobile.burgershop.ui.screens.ResumenScreen
+import com.projectmobile.burgershop.ui.screens.ToppingScreen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JewelShopApp (
+fun BurgerShopApp (
     viewModel: PedidoViewModel = viewModel(),
 ) {
     val navController = rememberNavController()
@@ -53,12 +52,12 @@ fun JewelShopApp (
 
     val paso = Paso.entries.firstOrNull {
         it.ruta == backEntry?.destination?.route
-    }?: Paso.SABOR
+    }?: Paso.TIPO
 
     fun reiniciarCompra(){
         viewModel.reiniciar()
-        navController.navigate(route = Paso.SABOR.ruta) {
-            popUpTo(route = Paso.SABOR.ruta) {inclusive = true}
+        navController.navigate(route = Paso.TIPO.ruta) {
+            popUpTo(route = Paso.TIPO.ruta) {inclusive = true}
         }
     }
 
@@ -66,7 +65,7 @@ fun JewelShopApp (
         AlertDialog(
             onDismissRequest = {mostrarCancelacion = false},
             title = { Text(text = "¿Cancelar el pedido?") },
-            text = { Text(text = "Se perderá toda la configuración del pedido y tendrás que iniciar de 0") },
+            text = { Text(text = "¿Confirmas que deseas cancelar tu pedido?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -75,14 +74,14 @@ fun JewelShopApp (
 
                     }
                 ) {
-                    Text(text = "Sí, reiniciar")
+                    Text(text = "Sí, cancelar")
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = {mostrarCancelacion = false}
                 ) {
-                    Text(text = "No ... continuar")
+                    Text(text = "No, continuar")
                 }
             }
         )
@@ -96,7 +95,7 @@ fun JewelShopApp (
                     Text(text = if (paso == Paso.EXITO) "¡Gracias!" else paso.titulo)
                 },
                 navigationIcon = {
-                    if (paso != Paso.SABOR && paso !=Paso.EXITO) {
+                    if (paso != Paso.TIPO && paso !=Paso.EXITO) {
                         TextButton(
                             onClick = {navController.popBackStack()}
                         ) {
@@ -134,7 +133,7 @@ fun JewelShopApp (
                     ) {
                         OutlinedButton(
                             onClick = { navController.popBackStack() },
-                            enabled = paso != Paso.SABOR,
+                            enabled = paso != Paso.TIPO,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(text = "Regresar")
@@ -145,7 +144,7 @@ fun JewelShopApp (
                                 if (paso == Paso.RESUMEN) {
                                     viewModel.confirmarPedido()
                                     navController.navigate(route = Paso.EXITO.ruta) {
-                                        popUpTo(route = Paso.SABOR.ruta) { inclusive = false }
+                                        popUpTo(route = Paso.TIPO.ruta) { inclusive = false }
                                     }
                                 } else {
                                     Paso.entries.getOrNull(index = paso.ordinal + 1)
@@ -170,17 +169,17 @@ fun JewelShopApp (
         NavHost(
             modifier = Modifier.padding((contentPadding)),
             navController = navController,
-            startDestination = Paso.SABOR.ruta
+            startDestination = Paso.TIPO.ruta
         ){
-            composable(route = Paso.SABOR.ruta) {
-                SaborScreen(state = state, onSeleccionar = viewModel::seleccionarSabor)
+            composable(route = Paso.TIPO.ruta) {
+                SaborScreen(state = state, onSeleccionar = viewModel::seleccionarTipo)
             }
 
-            composable(route = Paso.RELLENO.ruta) {
+            composable(route = Paso.COMPLEMENTOS.ruta) {
                 RellenoScreen(state = state, onSeleccionar = viewModel::seleccionarRelleno)
             }
 
-            composable(route = Paso.TOPPINGS.ruta) {
+            composable(route = Paso.EXTRAS.ruta) {
                 ToppingScreen(state = state, onAlternar = viewModel::alternarTopping)
             }
 
@@ -234,12 +233,3 @@ fun JewelShopApp (
     }
 }
 
-//@Composable
-//fun ToppingsScreen(state: PedidoUiState, onAlternar: KFunction1<Topping, Unit>) {
-    //TODO("Not yet implemented")
-//}
-
-//@Composable
-//fun ToppingsScreen(state: PedidoUiState, onSeleccionar: KFunction1<Relleno, Unit>) {
-    //TODO("Not yet implemented")
-//}

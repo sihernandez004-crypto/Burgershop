@@ -1,9 +1,9 @@
-package com.projectmobile.jewelshop.model
+package com.projectmobile.burgershop.model
 
 data class PedidoUiState(
-    val sabor: Sabor? = null,
-    val relleno: Relleno? = null,
-    val toppings: Set<Topping> = emptySet(),
+    val tipo: Tipo? = null,
+    val complementos: Relleno? = null,
+    val extras: Set<Topping> = emptySet(),
     val cantidad: Int=1,
     val nombre: String = "",
     val telefono: String = "",
@@ -32,9 +32,9 @@ data class PedidoUiState(
 
     val precioUnitario: Int
         get() =
-            (sabor?.precio ?: 0) +
-                    (relleno?.extra ?: 0) +
-                    toppings.sumOf { it.extra }
+            (tipo?.precio ?: 0) +
+                    (complementos?.extra ?: 0) +
+                    extras.sumOf { it.extra }
 
     val total: Int
         get() =
@@ -42,14 +42,14 @@ data class PedidoUiState(
 
     fun esValido(paso: Paso): Boolean {
         return when (paso) {
-            Paso.SABOR ->
-                sabor != null
+            Paso.TIPO ->
+                tipo != null
 
-            Paso.RELLENO ->
-                relleno != null
+            Paso.COMPLEMENTOS ->
+                complementos != null
 
-            Paso.TOPPINGS ->
-                toppings.isNotEmpty()
+            Paso.EXTRAS ->
+                extras.isNotEmpty()
 
             Paso.CANTIDAD ->
                 cantidad in 1..12
@@ -58,9 +58,9 @@ data class PedidoUiState(
                 clienteValido
 
             Paso.RESUMEN ->
-                sabor != null &&
-                        relleno != null &&
-                        toppings.isNotEmpty() &&
+                tipo != null &&
+                        complementos != null &&
+                        extras.isNotEmpty() &&
                         cantidad in 1..12 &&
                         clienteValido
 

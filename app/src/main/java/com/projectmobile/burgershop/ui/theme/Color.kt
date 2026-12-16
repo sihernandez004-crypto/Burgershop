@@ -1,4 +1,4 @@
-package com.projectmobile.jewelshop.ui.theme
+package com.projectmobile.burgershop.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
