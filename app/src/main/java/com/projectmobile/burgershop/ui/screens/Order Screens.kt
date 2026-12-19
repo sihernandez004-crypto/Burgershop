@@ -49,6 +49,18 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.projectmobile.burgershop.Notificaciones
+
 
 
 @Composable
@@ -330,7 +342,7 @@ fun ResumenScreen(state:PedidoUiState = PedidoUiState()) {
     PantallaPaso(
         paso = Paso.RESUMEN,
         ilustracion = R.drawable.resumen,
-        descripcion = "Tarjeta de resumen de una orden de muffins",
+        descripcion = "Tarjeta de resumen de una orden de hamburguesas",
         instrucciones = "Revisa tu pedido.Usa Atrás para corregir o Enviar orden para final"
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -402,8 +414,109 @@ fun ExitoScreen(state: PedidoUiState = PedidoUiState (), onNuevoPedido: () -> Un
         Spacer(Modifier.height(10.dp))
         Text("Total simulado: $${state.total} MXN", fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onNuevoPedido, modifier = Modifier.fillMaxWidth()) {
+
+        BotonesNotificaciones(state = state)
+
+        Spacer(
+            modifier = Modifier.height(16.dp)
+        )
+
+        Button(onClick = onNuevoPedido,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("Crear otro pedido")
         }
     }
 }
+
+@Composable
+fun BotonesNotificaciones(state: PedidoUiState) {
+
+    val context = LocalContext.current
+
+    var accionPendiente by remember {
+        mutableStateOf<(() -> Unit)?>(null)
+    }
+
+    val permisoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) {
+            accionPendiente?.invoke()
+        }
+        accionPendiente = null
+    }
+
+    fun ejecutarNotificacion(accion: () -> Unit) {
+
+        val necesitaPermiso =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+
+        if (necesitaPermiso) {
+            accionPendiente = accion
+
+            permisoLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+        } else {
+            accion()
+        }
+    }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Notificaciones de BurgerShop",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Button(
+                onClick = {
+                    ejecutarNotificacion {
+                        Notificaciones.enviarBasica(context)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Notificación básica")
+            }
+
+            Button(
+                onClick = {
+                    ejecutarNotificacion {
+                        Notificaciones.enviarTextoLargo(context, state)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Notificación expandible")
+            }
+
+            Button(
+                onClick = {
+                    ejecutarNotificacion {
+                        Notificaciones.enviarConImagen(context)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Notificación con imagen")
+            }
+
+            OutlinedButton(
+                onClick = {
+                    Notificaciones.limpiarNotificaciones(context)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Limpiar notificaciones")
+            }
+        }
+    }
+
+

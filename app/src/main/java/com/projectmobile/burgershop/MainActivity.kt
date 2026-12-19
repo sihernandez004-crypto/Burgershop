@@ -14,7 +14,11 @@ import com.projectmobile.burgershop.ui.theme.BurgershopTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
+        Notificaciones.crearCanal(this)
+
         setContent {
             BurgershopTheme {
                 BurgerShopApp()
