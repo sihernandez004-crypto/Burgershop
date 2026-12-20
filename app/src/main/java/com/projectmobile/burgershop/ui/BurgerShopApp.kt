@@ -38,12 +38,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.projectmobile.burgershop.Notificaciones
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BurgerShopApp (
     viewModel: PedidoViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val navController = rememberNavController()
     val backEntry by navController.currentBackStackEntryAsState()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -143,8 +146,14 @@ fun BurgerShopApp (
                             onClick = {
                                 if (paso == Paso.RESUMEN) {
                                     viewModel.confirmarPedido()
+
+                                    // Notificación automática al enviar el pedido
+                                    Notificaciones.enviarBasica(context)
+
                                     navController.navigate(route = Paso.EXITO.ruta) {
-                                        popUpTo(route = Paso.TIPO.ruta) { inclusive = false }
+                                        popUpTo(route = Paso.TIPO.ruta) {
+                                            inclusive = false
+                                        }
                                     }
                                 } else {
                                     Paso.entries.getOrNull(index = paso.ordinal + 1)

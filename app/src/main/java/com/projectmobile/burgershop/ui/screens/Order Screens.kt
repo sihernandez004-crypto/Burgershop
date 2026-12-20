@@ -60,14 +60,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.projectmobile.burgershop.Notificaciones
-
-
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 @Composable
 @Preview(showBackground =true)
 private fun PantallaPaso(
     paso: Paso = Paso.CANTIDAD,
-    ilustracion: Int = R.drawable.muffin_relleno,
+    ilustracion: Int = R.drawable.cantidad,
     descripcion: String = "Descripción ejemplo",
     instrucciones: String = "Instrucciones de ejemplo",
     contenido: @Composable ColumnScope.() -> Unit = {}
@@ -408,29 +407,31 @@ fun ExitoScreen(state: PedidoUiState = PedidoUiState (), onNuevoPedido: () -> Un
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "¡Gracias, ${state.nombre.trim()}! Tu pedido de ${state.cantidad} hamburguesas fue registrado en esta simulación",
+            "¡Gracias, ${state.nombre.trim()}! Tu pedido de ${state.cantidad} hamburguesas fue registrado exitosamente",
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(10.dp))
         Text("Total simulado: $${state.total} MXN", fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(24.dp))
 
-        BotonesNotificaciones(state = state)
+        BotonesNotificaciones(
+            state = state,
+            onNuevoPedido = onNuevoPedido
+        )
 
         Spacer(
             modifier = Modifier.height(16.dp)
         )
 
-        Button(onClick = onNuevoPedido,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Crear otro pedido")
-        }
+
     }
 }
 
 @Composable
-fun BotonesNotificaciones(state: PedidoUiState) {
+fun BotonesNotificaciones(
+    state: PedidoUiState,
+    onNuevoPedido: () -> Unit
+) {
 
     val context = LocalContext.current
 
@@ -469,33 +470,27 @@ fun BotonesNotificaciones(state: PedidoUiState) {
 
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Notificaciones de BurgerShop",
+                text = "Tu pedido se encuentra en proceso",
                 style = MaterialTheme.typography.titleMedium
             )
-            Button(
-                onClick = {
-                    ejecutarNotificacion {
-                        Notificaciones.enviarBasica(context)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Notificación básica")
-            }
+
 
             Button(
-                onClick = {
-                    ejecutarNotificacion {
-                        Notificaciones.enviarTextoLargo(context, state)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Notificación expandible")
-            }
+                    onClick = {
+                        ejecutarNotificacion {
+                            Notificaciones.enviarTextoLargo(context, state)
+                        }
+                    },
+                    modifier = Modifier
+                        .width(210.dp)
+                        .height(48.dp)
+                ) {
+                    Text("Recibir ticket")
+                }
 
             Button(
                 onClick = {
@@ -503,18 +498,31 @@ fun BotonesNotificaciones(state: PedidoUiState) {
                         Notificaciones.enviarConImagen(context)
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .width(210.dp)
+                    .height(48.dp)
             ) {
-                Text("Notificación con imagen")
+                Text("Recibe una sorpresa")
+            }
+
+            Button(
+                onClick = onNuevoPedido,
+                modifier = Modifier
+                    .width(210.dp)
+                    .height(48.dp)
+            ) {
+                Text("Nuevo pedido")
             }
 
             OutlinedButton(
                 onClick = {
                     Notificaciones.limpiarNotificaciones(context)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .width(210.dp)
+                    .height(48.dp)
             ) {
-                Text("Limpiar notificaciones")
+                Text("Clear")
             }
         }
     }
